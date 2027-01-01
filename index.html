@@ -37,7 +37,12 @@ h2{font-size:17px;font-weight:600;margin:0 0 6px}
 .cols span:not(:first-child){text-align:right}
 .row{background:var(--panel);border-top:1px solid var(--line);padding:11px 12px;cursor:pointer;border-left:4px solid var(--c)}
 .row:last-child{border-bottom:1px solid var(--line)}
-.name{font-weight:500}
+.name{font-weight:500;position:relative}
+.nm{border-bottom:1px dotted var(--mute);cursor:help}
+.tip{display:none;position:absolute;left:0;top:100%;margin-top:8px;z-index:20;width:min(350px,80vw);background:var(--ink);color:var(--bg);
+padding:10px 13px;border-radius:6px;font-size:13px;font-weight:400;line-height:1.45;text-align:left}
+.tip p{margin:0 0 6px}.tip p:last-child{margin:0}
+.nm:hover+.tip,.nm:focus+.tip,.row:focus-visible .tip{display:block}
 .desc{grid-column:1/-1;font-size:13px;color:var(--mute);display:none;padding:2px 0 2px 0}
 .row.open .desc{display:block}
 .val{text-align:right;font-weight:600;font-size:16px}
@@ -53,6 +58,7 @@ svg.spark{width:120px;height:32px;display:block}
 .row.open .ch,.row.open .pc,.row.open svg.spark{display:block}
 .row.open .ch{text-align:left}.hl{display:inline;margin-right:6px}
 .row.open .ch{grid-column:span 1}
+.row.open .tip{display:block;position:static;width:auto;margin-top:6px}
 }
 footer{margin-top:40px;font-size:12.5px;color:var(--mute);max-width:60em}
 </style>
@@ -89,6 +95,35 @@ function spark(a) {
   return `<svg class="spark" viewBox="0 0 120 32" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="var(--c)" stroke-width="1.6"/><circle cx="${last[0]}" cy="${last[1]}" r="2.4" fill="var(--c)"/></svg>`;
 }
 
+const TIPS = {
+  spx: {what: "Hlavní akciový index USA: 500 největších firem vážených tržní kapitalizací.", mid: "neexistuje pevná hodnota; referencí je 200denní průměr (zdravý trend je nad ním)."},
+  spy_rsp: {what: "Poměr ETF na běžný S&P 500 a na jeho rovnoměrně vážený protějšek. Roste, když trh táhnou největší firmy."},
+  iwm_spy: {what: "Poměr malých firem (Russell 2000) k velkým. Roste, když se růst šíří do celého trhu."},
+  vix: {what: "Očekávaná 30denní volatilita S&P 500 odvozená z opcí, tzv. index strachu.", mid: "dlouhodobý průměr přibližně 19 až 20, medián přibližně 17 až 18."},
+  vix_term: {what: "Poměr krátkodobé (30 dní) a tříměsíční implikované volatility. Nad 1 trh platí víc za okamžité riziko než za budoucí.", mid: "1,0 (obě volatility si odpovídají), v klidném trhu obvykle 0,8 až 0,9."},
+  y10: {what: "Výnos desetiletého státního dluhopisu USA. Je základem pro ocenění akcií a hypoték.", mid: "neexistuje ideální hodnota; důležitější je rychlost změny než úroveň."},
+  y2: {what: "Výnos dvouletého dluhopisu, který odráží očekávání sazeb Fedu.", mid: "neexistuje ideální hodnota; porovnává se s aktuální sazbou Fedu."},
+  curve: {what: "Rozdíl výnosů 10Y a 2Y. Záporný rozdíl (inverze) historicky předcházel recesím.", mid: "0 (pod ní je křivka inverzní)."},
+  real10: {what: "Výnos 10Y dluhopisu očištěný o inflaci (TIPS). Vysoký reálný výnos brzdí ocenění akcií.", mid: "neexistuje pevná hodnota; nad přibližně 2 % bývá prostředí pro akcie restriktivní."},
+  hy: {what: "Příplatek výnosu rizikových firemních dluhopisů nad státními. Roste, když investoři čekají bankroty.", mid: "dlouhodobý průměr přibližně 5 p. b., medián přibližně 4,5 p. b."},
+  hyg_ief: {what: "Poměr rizikových (high yield) a bezpečných státních dluhopisů. Roste při chuti k riziku."},
+  xly_xlp: {what: "Poměr cyklických (diskrečních) a defenzivních (základních) spotřebních sektorů. Roste při chuti k riziku."},
+  smh_spy: {what: "Poměr polovodičů (motor AI a technologií) k celému trhu. Roste, když vede technologie."},
+  cu_au: {what: "Poměr ceny mědi (růst ekonomiky) ke zlatu (bezpečný přístav). Roste při optimismu o růstu."},
+  dxy: {what: "Hodnota dolaru vůči koši hlavních měn. Silný dolar bývá tlakem na globální rizikové aktivum.", mid: "neexistuje ideální hodnota; sleduj trend."}
+};
+const RATIOS = new Set(["spy_rsp", "iwm_spy", "hyg_ief", "xly_xlp", "smh_spy", "cu_au"]);
+function tip(m) {
+  const t = TIPS[m.id] || {};
+  let h = `<p>${t.what || m.desc}</p>`;
+  if (t.mid) h += `<p><b>Střední hodnota:</b> ${t.mid}</p>`;
+  if (RATIOS.has(m.id)) {
+    const avg = m.series.reduce((a, b) => a + b, 0) / m.series.length, d = (m.value / avg - 1) * 100;
+    h += `<p><b>Střed (průměr za 6 měsíců):</b> ${nf(avg, m.digits)}, nyní ${d > 0 ? "+" : ""}${nf(d, 1)} %. Pevná ideální hodnota u poměru neexistuje, sleduje se směr a odchylka od průměru.</p>`;
+  }
+  return `<span class="tip" role="tooltip">${h}</span>`;
+}
+
 const s = D.score, total = s.green + s.yellow + s.red;
 $("upd").textContent = "Aktualizováno " + D.updated;
 $("headline").textContent = s.red >= s.green + 2 ? "Trh vysílá převážně varovné signály."
@@ -103,7 +138,7 @@ $("groups").innerHTML = Object.entries(groups).map(([g, ms]) => `
 <section><h2>${g}</h2>
 <div class="cols"><span>Ukazatel</span><span>Hodnota</span><span>1D</span><span>5D</span><span>1M</span><span>3M</span><span>6 měsíců</span><span>Percentil</span></div>
 ${ms.map(m => `<div class="row ${m.status}" tabindex="0" role="button" aria-expanded="false">
-<div class="name">${m.name}</div>
+<div class="name"><span class="nm" tabindex="0">${m.name}</span>${tip(m)}</div>
 <div class="val">${nf(m.value, m.digits)}</div>
 ${["1D", "5D", "1M", "3M"].map(k => `<div class="ch"><span class="hl">${k}</span>${chg(m.chg[k], m.kind)}</div>`).join("")}
 ${spark(m.series)}
