@@ -3,18 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>Tržní přehled</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef1ef;--panel:#fafbfa;--ink:#16222c;--mute:#61707c;--line:#d5dcd8;
---green:#2b7a4b;--yellow:#b98300;--red:#b93a2e;--neutral:#8a97a1;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10171c;--panel:#172027;--ink:#e6ecef;--mute:#92a1ab;--line:#26323b;
---green:#4fb77a;--yellow:#e0ad2b;--red:#e5675a;--neutral:#6d7c87;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#10171c;--panel:#172027;--ink:#e6ecef;--mute:#92a1ab;--line:#26323b;
---green:#4fb77a;--yellow:#e0ad2b;--red:#e5675a;--neutral:#6d7c87;color-scheme:dark}
+:root{--bg:#eaf0fb;--panel:#fff;--ink:#14213d;--mute:#5b6b88;--line:#d0d9ee;
+--green:#1c9a68;--yellow:#d29200;--red:#d9453f;--neutral:#8a97a1;
+--tr:#bcd3ff;--tl:#94b1ea;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a0f1f;--panel:#1a2240;--ink:#eaf0ff;--mute:#93a3c7;--line:#2a3560;--green:#43d39a;--yellow:#f5be45;--red:#ff6f68;--neutral:#6d7c87;--tr:#22367a;--tl:#02040c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0a0f1f;--panel:#1a2240;--ink:#eaf0ff;--mute:#93a3c7;--line:#2a3560;--green:#43d39a;--yellow:#f5be45;--red:#ff6f68;--neutral:#6d7c87;--tr:#22367a;--tl:#02040c;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "IBM Plex Sans",system-ui,sans-serif;font-variant-numeric:tabular-nums;
+body{margin:0;background:radial-gradient(800px 500px at 8% -5%,var(--tl),transparent),radial-gradient(700px 500px at 96% 8%,var(--tr),transparent),var(--bg);background-attachment:fixed;color:var(--ink);font:15px/1.45 Manrope,system-ui,sans-serif;font-variant-numeric:tabular-nums;
 padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
 main{max-width:1060px;margin:0 auto;padding:28px 18px 60px}
 header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
@@ -35,12 +35,11 @@ h2{font-size:17px;font-weight:600;margin:0 0 6px}
 .cols,.row{display:grid;grid-template-columns:minmax(190px,2.3fr) 1fr repeat(4,.7fr) 120px 52px;gap:10px;align-items:center}
 .cols{font-size:12px;color:var(--mute);padding:4px 12px}
 .cols span:not(:first-child){text-align:right}
-.row{background:var(--panel);border-top:1px solid var(--line);padding:11px 12px;cursor:pointer;border-left:4px solid var(--c)}
-.row:last-child{border-bottom:1px solid var(--line)}
-.name{font-weight:500;position:relative}
-.nm{border-bottom:1px dotted var(--mute);cursor:help}
+.row{background:color-mix(in srgb,var(--panel) 60%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid color-mix(in srgb,var(--ink) 10%,transparent);border-radius:16px;margin-bottom:10px;padding:11px 14px;cursor:pointer;box-shadow:inset 4px 0 0 var(--c)}
+.name{font-weight:500;position:relative;min-width:0}
+.nm{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom;border-bottom:1px dotted var(--mute);cursor:help}
 .tip{display:none;position:absolute;left:0;top:100%;margin-top:8px;z-index:20;width:min(350px,80vw);background:var(--ink);color:var(--bg);
-padding:10px 13px;border-radius:6px;font-size:13px;font-weight:400;line-height:1.45;text-align:left}
+padding:10px 13px;border-radius:6px;font-size:13px;font-weight:400;line-height:1.45;text-align:left;white-space:normal}
 .tip p{margin:0 0 6px}.tip p:last-child{margin:0}
 .nm:hover+.tip,.nm:focus+.tip,.row:focus-visible .tip{display:block}
 .desc{grid-column:1/-1;font-size:13px;color:var(--mute);display:none;padding:2px 0 2px 0}
@@ -61,13 +60,15 @@ svg.spark{width:120px;height:32px;display:block}
 .row.open .tip{display:block;position:static;width:auto;margin-top:6px}
 }
 footer{margin-top:40px;font-size:12.5px;color:var(--mute);max-width:60em}
+.row{position:relative}
+.row:hover,.row:focus-within{z-index:30}
 </style>
 </head>
 <body>
 <main>
 <header>
   <h1>Tržní přehled</h1>
-  <div><span class="upd" id="upd"></span> <button id="theme" type="button">Změnit vzhled</button></div>
+  <div><div><span class="upd" id="upd"></span> <button id="theme" type="button">Změnit vzhled</button></div> </div>
 </header>
 <div class="hero">
   <p id="headline"></p>
@@ -113,9 +114,13 @@ const TIPS = {
   dxy: {what: "Hodnota dolaru vůči koši hlavních měn. Silný dolar bývá tlakem na globální rizikové aktivum.", mid: "neexistuje ideální hodnota; sleduj trend."}
 };
 const RATIOS = new Set(["spy_rsp", "iwm_spy", "hyg_ief", "xly_xlp", "smh_spy", "cu_au"]);
+const SHORT = {spy_rsp: "SPY / RSP", iwm_spy: "IWM / SPY", vix_term: "VIX / VIX3M", y10: "Výnos 10Y (%)", y2: "Výnos 2Y (%)",
+  curve: "Křivka 10Y − 2Y", real10: "Reálný výnos 10Y (%)", hy: "High Yield spread", hyg_ief: "HYG / IEF", xly_xlp: "XLY / XLP",
+  smh_spy: "SMH / SPY", cu_au: "Měď / zlato"};
+const short = m => SHORT[m.id] || m.name;
 function tip(m) {
   const t = TIPS[m.id] || {};
-  let h = `<p>${t.what || m.desc}</p>`;
+  let h = (short(m) !== m.name ? `<p><b>${m.name}</b></p>` : "") + `<p>${t.what || m.desc}</p>`;
   if (t.mid) h += `<p><b>Střední hodnota:</b> ${t.mid}</p>`;
   if (RATIOS.has(m.id)) {
     const avg = m.series.reduce((a, b) => a + b, 0) / m.series.length, d = (m.value / avg - 1) * 100;
@@ -138,7 +143,7 @@ $("groups").innerHTML = Object.entries(groups).map(([g, ms]) => `
 <section><h2>${g}</h2>
 <div class="cols"><span>Ukazatel</span><span>Hodnota</span><span>1D</span><span>5D</span><span>1M</span><span>3M</span><span>6 měsíců</span><span>Percentil</span></div>
 ${ms.map(m => `<div class="row ${m.status}" tabindex="0" role="button" aria-expanded="false">
-<div class="name"><span class="nm" tabindex="0">${m.name}</span>${tip(m)}</div>
+<div class="name"><span class="nm" tabindex="0">${short(m)}</span>${tip(m)}</div>
 <div class="val">${nf(m.value, m.digits)}</div>
 ${["1D", "5D", "1M", "3M"].map(k => `<div class="ch"><span class="hl">${k}</span>${chg(m.chg[k], m.kind)}</div>`).join("")}
 ${spark(m.series)}
@@ -146,15 +151,15 @@ ${spark(m.series)}
 <div class="desc">${m.desc}</div></div>`).join("")}
 </section>`).join("");
 
-document.querySelectorAll(".row").forEach(r => {
-  const t = () => { r.classList.toggle("open"); r.setAttribute("aria-expanded", r.classList.contains("open")); };
-  r.addEventListener("click", t);
-  r.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); t(); } });
-});
 $("theme").addEventListener("click", () => {
   const root = document.documentElement, dark = matchMedia("(prefers-color-scheme: dark)").matches;
   const cur = root.dataset.theme || (dark ? "dark" : "light");
   root.dataset.theme = cur === "dark" ? "light" : "dark";
+});
+document.querySelectorAll(".row").forEach(r => {
+  const t = () => { r.classList.toggle("open"); r.setAttribute("aria-expanded", r.classList.contains("open")); };
+  r.addEventListener("click", t);
+  r.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); t(); } });
 });
 </script>
 </body>
