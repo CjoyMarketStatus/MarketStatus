@@ -199,8 +199,7 @@ const groups = {};
 D.metrics.forEach(m => (groups[m.group] ||= []).push(m));
 let sepShown = false;
 const out = ms => ms.every(m => m.in_score === false);
-const sepFor = ms => { if (!out(ms) || sepShown) return ""; sepShown = true; return '<div class="sep"><span>Mimo souhrnné skóre</span></div>'; };
-const noteFor = ms => out(ms) ? '<p class="gnote">Dlouhodobá valuace. Nezapočítává se do barevného skóre nahoře.</p>' : "";
+const sepFor = ms => { if (!out(ms) || sepShown) return ""; sepShown = true; return '<div class="sep"><span>Mimo souhrnné skóre ukazatelů</span></div>'; };
 $("groups").innerHTML = Object.entries(groups).map(([g, ms]) => `${sepFor(ms)}
 <section><h2>${g}</h2>${noteFor(ms)}
 <div class="cols"><span>Ukazatel</span><span>Hodnota</span><span>1D</span><span>5D</span><span>1M</span><span>3M</span><span>6 měsíců</span><span>Percentil</span></div>
