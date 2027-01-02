@@ -115,7 +115,7 @@ footer{margin-top:40px;font-size:12.5px;color:var(--mute);max-width:60em}
 <script>
 const D = window.DASHBOARD, $ = id => document.getElementById(id);
 if (!D) { document.body.innerHTML = "<main><p>Chybí soubor data.js. Nejdřív spusť <code>python fetch_data.py</code>.</p></main>"; throw new Error("data.js missing"); }
-const nf = (v, d) => v.toLocaleString("cs-CZ", {minimumFractionDigits: d, maximumFractionDigits: d});
+const nf = (v, d) => v == null ? "–" : v.toLocaleString("cs-CZ", {minimumFractionDigits: d, maximumFractionDigits: d});
 
 function chg(v, kind) {
   if (v == null) return '<span class="flat">–</span>';
@@ -124,6 +124,7 @@ function chg(v, kind) {
   return `<span class="${cls}">${sign}${txt}</span>`;
 }
 function spark(a, w = 120, h = 32) {
+  if (!a || a.length < 2) return "";
   const min = Math.min(...a), max = Math.max(...a), r = max - min || 1;
   const pts = a.map((v, i) => `${(i / (a.length - 1) * w).toFixed(1)},${(h - 2 - (v - min) / r * (h - 4)).toFixed(1)}`).join(" ");
   const last = pts.split(" ").pop().split(",");
@@ -197,20 +198,34 @@ renderFng(D.fng);
 
 const groups = {};
 D.metrics.forEach(m => (groups[m.group] ||= []).push(m));
+function rowHtml(m) {
+  try {
+    return `<div class="row ${m.status}" tabindex="0" role="button" aria-expanded="false">
+<div class="name"><span class="nm" tabindex="0">${short(m)}</span>${tip(m)}</div>
+<div class="val">${nf(m.value, m.digits)}</div>
+${["1D", "5D", "1M", "3M"].map(k => `<div class="ch"><span class="hl">${k}</span>${chg((m.chg || {})[k], m.kind)}</div>`).join("")}
+${spark(m.series)}
+<div class="pc"><span class="hl">Percentil</span>${m.pctile}.</div>
+<div class="desc">${m.desc}</div></div>`;
+  } catch (e) {
+    console.error(m && m.id, e);
+    return `<div class="row neutral open"><div class="name">${m && m.name}</div><div class="desc">Chyba zobrazení: ${e.message}</div></div>`;
+  }
+}
 let sepShown = false;
 const out = ms => ms.every(m => m.in_score === false);
-const sepFor = ms => { if (!out(ms) || sepShown) return ""; sepShown = true; return '<div class="sep"><span>Mimo souhrnné skóre ukazatelů</span></div>'; };
+const sepFor = ms => { if (!out(ms) || sepShown) return ""; sepShown = true; return '<div class="sep"><span>Mimo souhrnné skóre</span></div>'; };
+const noteFor = ms => out(ms) ? '<p class="gnote">Dlouhodobá valuace. Nezapočítává se do barevného skóre nahoře.</p>' : "";
+try {
 $("groups").innerHTML = Object.entries(groups).map(([g, ms]) => `${sepFor(ms)}
 <section><h2>${g}</h2>${noteFor(ms)}
 <div class="cols"><span>Ukazatel</span><span>Hodnota</span><span>1D</span><span>5D</span><span>1M</span><span>3M</span><span>6 měsíců</span><span>Percentil</span></div>
-${ms.map(m => `<div class="row ${m.status}" tabindex="0" role="button" aria-expanded="false">
-<div class="name"><span class="nm" tabindex="0">${short(m)}</span>${tip(m)}</div>
-<div class="val">${nf(m.value, m.digits)}</div>
-${["1D", "5D", "1M", "3M"].map(k => `<div class="ch"><span class="hl">${k}</span>${chg(m.chg[k], m.kind)}</div>`).join("")}
-${spark(m.series)}
-<div class="pc"><span class="hl">Percentil</span>${m.pctile}.</div>
-<div class="desc">${m.desc}</div></div>`).join("")}
+${ms.map(rowHtml).join("")}
 </section>`).join("");
+} catch (e) {
+  console.error(e);
+  $("groups").innerHTML = `<p class="gnote">Ukazatele se nepodařilo zobrazit: ${e.message}</p>`;
+}
 
 $("theme").addEventListener("click", () => {
   const root = document.documentElement, dark = matchMedia("(prefers-color-scheme: dark)").matches;
