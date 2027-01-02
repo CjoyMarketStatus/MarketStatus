@@ -88,6 +88,10 @@ footer{margin-top:40px;font-size:12.5px;color:var(--mute);max-width:60em}
 .fprev b{display:block;font-size:14px;color:var(--ink);font-weight:600}
 .fsrc{font-size:11.5px;color:var(--mute);margin-top:8px}
 @media (max-width:760px){.hero{grid-template-columns:1fr}}
+.sep{display:flex;align-items:center;gap:14px;margin-top:40px;font-size:12.5px;color:var(--mute)}
+.sep::before,.sep::after{content:"";flex:1;border-top:1px dashed var(--mute);opacity:.6}
+.sep+section{margin-top:18px}
+.gnote{margin:0 0 8px;font-size:13px;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -193,8 +197,12 @@ renderFng(D.fng);
 
 const groups = {};
 D.metrics.forEach(m => (groups[m.group] ||= []).push(m));
-$("groups").innerHTML = Object.entries(groups).map(([g, ms]) => `
-<section><h2>${g}</h2>
+let sepShown = false;
+const out = ms => ms.every(m => m.in_score === false);
+const sepFor = ms => { if (!out(ms) || sepShown) return ""; sepShown = true; return '<div class="sep"><span>Mimo souhrnné skóre</span></div>'; };
+const noteFor = ms => out(ms) ? '<p class="gnote">Dlouhodobá valuace. Nezapočítává se do barevného skóre nahoře.</p>' : "";
+$("groups").innerHTML = Object.entries(groups).map(([g, ms]) => `${sepFor(ms)}
+<section><h2>${g}</h2>${noteFor(ms)}
 <div class="cols"><span>Ukazatel</span><span>Hodnota</span><span>1D</span><span>5D</span><span>1M</span><span>3M</span><span>6 měsíců</span><span>Percentil</span></div>
 ${ms.map(m => `<div class="row ${m.status}" tabindex="0" role="button" aria-expanded="false">
 <div class="name"><span class="nm" tabindex="0">${short(m)}</span>${tip(m)}</div>
